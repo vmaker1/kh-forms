@@ -1,5 +1,5 @@
 /**
- * 농민신문 신규 구독 신청 — Apps Script (데이터 저장용 API)
+ * 농민신문 1년 무료 구독 신청(선착순) — Apps Script (데이터 저장용 API)
  * 화면은 GitHub Pages(kh-forms/nongmin-subscription/index.html)에 있고,
  * 이 스크립트는 신청 데이터를 받아 시트에 저장하는 역할만 해.
  *
@@ -10,6 +10,7 @@
 const CONFIG = {
   DEADLINE: '2026-12-27T18:00:00+09:00', // 마감: 12월 27일(일) 오후 6시
   SHEET: '신청목록',
+  CAPACITY: 0,                            // 선착순 정원 (0이면 제한 없음)
   MAX_SUBSCRIBERS: 30,                    // 한 번에 받을 수 있는 최대 인원
   PREFIX: 'NM-'                           // 접수번호 앞자리
 };
@@ -22,7 +23,8 @@ const HEADERS = [
 
 /* ---------- 상태 확인 (페이지가 열릴 때 마감 여부 확인용) ---------- */
 function doGet() {
-  return json_({ ok: true, open: isOpen_(), deadline: CONFIG.DEADLINE });
+  const remaining = CONFIG.CAPACITY > 0 ? Math.max(0, CONFIG.CAPACITY - countValid_()) : null;
+  return json_({ ok: true, open: isOpen_(), deadline: CONFIG.DEADLINE, capacity: CONFIG.CAPACITY || null, remaining: remaining });
 }
 
 /* ---------- 신청 접수 ---------- */
@@ -88,6 +90,15 @@ function doPost(e) {
         return fail_('이미 접수된 전화번호가 있습니다: ' +
           dups.map(function (d) { return d.name + '(' + d.phone + ')'; }).join(', ') +
           '\n해당 구독자를 빼고 다시 신청해 주세요.');
+      }
+    }
+
+    // 선착순 정원 확인
+    if (CONFIG.CAPACITY > 0) {
+      const left = CONFIG.CAPACITY - countValid_();
+      if (left <= 0) return json_({ ok: false, full: true, message: '선착순 모집 인원이 모두 찼습니다.' });
+      if (cleaned.length > left) {
+        return fail_('선착순 남은 자리는 ' + left + '명입니다. 구독자 수를 ' + left + '명 이하로 줄여서 신청해 주세요.');
       }
     }
 
@@ -168,6 +179,15 @@ function onOpen() {
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName(CONFIG.SHEET) || ss.insertSheet(CONFIG.SHEET, 0);
+}
+
+// 유효 신청 수 (상태가 '제외'·'중복'인 건은 빼고 셈)
+function countValid_() {
+  const sh = getSheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return 0;
+  return sh.getRange(2, 1, last - 1, 13).getValues()
+    .filter(function (r) { return r[0] && r[12] !== '제외' && r[12] !== '중복'; }).length;
 }
 
 function isOpen_() {

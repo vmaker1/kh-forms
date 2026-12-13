@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>농민신문 신규 구독 신청</title>
+<title>농민신문 1년 무료 구독 신청</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
   :root{
@@ -16,6 +16,7 @@
     line-height:1.6;-webkit-font-smoothing:antialiased}
   .wrap{max-width:680px;margin:0 auto;padding:28px 18px 60px}
   header h1{font-size:26px;margin:0 0 6px;letter-spacing:-0.5px}
+  header .seats{background:#fff;color:var(--accent-dark);border:1px solid var(--accent);margin-left:4px}
   header .deadline{display:inline-block;background:var(--accent);color:#fff;
     font-size:14px;font-weight:600;padding:4px 12px;border-radius:20px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}
@@ -74,24 +75,26 @@
 <div class="wrap">
 
   <header>
-    <h1>농민신문 신규 구독 신청</h1>
-    <span class="deadline">신청 기한 · 12월 27일(일) 오후 6시까지</span>
+    <h1>농민신문 1년 무료 구독 신청</h1>
+    <span class="deadline">선착순 모집 · 12월 27일(일) 오후 6시까지</span>
+    <span class="deadline seats hidden" id="seats"></span>
   </header>
 
   <!-- 마감 화면 -->
   <section id="closedView" class="card closed hidden">
     <h2 style="justify-content:center">신청이 마감되었습니다</h2>
-    <p>농민신문 신규 구독 신청은 12월 27일(일) 오후 6시에 마감되었습니다.<br>참여해 주셔서 감사합니다.</p>
+    <p id="closedText">농민신문 1년 무료 구독 신청은 12월 27일(일) 오후 6시에 마감되었습니다.<br>참여해 주셔서 감사합니다.</p>
   </section>
 
   <!-- 신청 화면 -->
   <div id="formView">
     <section class="card notice">
-      <p>농민신문 구독자를 새로 신청받습니다.</p>
+      <p>농민신문 <b>1년 무료 구독자</b>를 <b>선착순</b>으로 모집합니다.</p>
       <p>이번 신청은 기존 구독자와 퇴사자 정보를 정리하고 새로 업데이트하기 위한 것입니다.</p>
       <p class="strong">이미 유료로 구독 중인 분은 신청하지 않으셔도 됩니다.<br>새로 구독하실 분만 신청해 주세요.</p>
       <ul>
-        <li><b>구독 기간은 1년</b>이며, 구독은 <b>2027년 1월 중</b> 시작됩니다.</li>
+        <li><b>구독 기간은 1년(무료)</b>이며, 구독은 <b>2027년 1월 중</b> 시작됩니다.</li>
+        <li><b>선착순 모집</b>으로, 정원이 차면 기한 전이라도 접수가 마감됩니다.</li>
         <li>권유자 정보를 한 번 입력하고, 구독자는 여러 명을 한 번에 신청할 수 있습니다.</li>
         <li>주소는 <b>[주소 검색]</b>으로 입력해 주세요. 우편번호와 도로명주소가 함께 들어갑니다.</li>
       </ul>
@@ -123,7 +126,7 @@
         <div class="privacy">
           <table>
             <tr><td>수집 항목</td><td>구독자 성명·전화번호·주소(우편번호 포함), 권유자 성명·부서·연락처</td></tr>
-            <tr><td>이용 목적</td><td>농민신문 구독 신청 접수 및 신문 배송</td></tr>
+            <tr><td>이용 목적</td><td>농민신문 무료 구독 신청 접수 및 신문 배송</td></tr>
             <tr><td>보유 기간</td><td>구독 기간(1년) 종료 시까지 (이후 지체 없이 파기)</td></tr>
           </table>
           동의하지 않으실 수 있으며, 이 경우 구독 신청이 어렵습니다.
@@ -139,7 +142,7 @@
   <section id="doneView" class="card done hidden">
     <h2>신청이 접수되었습니다</h2>
     <p id="doneText"></p>
-    <p style="color:var(--sub);font-size:15px;margin:0">구독은 2027년 1월 중 시작되며, 구독 기간은 1년입니다.</p>
+    <p style="color:var(--sub);font-size:15px;margin:0">무료 구독은 2027년 1월 중 시작되며, 구독 기간은 1년입니다.</p>
     <table>
       <thead><tr><th>접수번호</th><th>구독자</th></tr></thead>
       <tbody id="doneBody"></tbody>
@@ -196,6 +199,25 @@
     $('#closedView').classList.remove('hidden');
   }
   if (new Date() >= DEADLINE) showClosed();
+
+  /* ====== 선착순 남은 자리 확인 ====== */
+  function showFull() {
+    $('#closedText').innerHTML = '선착순 모집 인원이 모두 찼습니다.<br>관심 가져 주셔서 감사합니다.';
+    showClosed();
+  }
+  async function checkSeats() {
+    try {
+      const res = await fetch(API_URL);
+      const st = await res.json();
+      if (st.open === false) { showClosed(); return; }
+      if (typeof st.remaining === 'number') {
+        if (st.remaining <= 0) { showFull(); return; }
+        $('#seats').textContent = '남은 자리 ' + st.remaining + '명';
+        $('#seats').classList.remove('hidden');
+      }
+    } catch (e) { /* 확인 실패 시에는 그냥 신청 화면 유지 */ }
+  }
+  if (new Date() < DEADLINE) checkSeats();
 
   /* ====== 전화번호 자동 정리 ====== */
   function formatPhone(v) {
@@ -327,7 +349,10 @@
     try {
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(r.data) });
       const out = await res.json();
-      if (!out.ok) { showErr(out.message || '접수하지 못했습니다.'); return; }
+      if (!out.ok) {
+        if (out.full) { showFull(); return; }
+        showErr(out.message || '접수하지 못했습니다.'); checkSeats(); return;
+      }
 
       $('#doneText').textContent = `권유자 ${r.data.recommender.name}님, 구독자 ${out.receipts.length}명의 신청이 접수되었습니다.`;
       $('#doneBody').innerHTML = '';

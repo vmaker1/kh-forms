@@ -6,7 +6,7 @@
 kh-forms/
 ├─ finance-class/index.html   찾아가는 금융교실 신청
 ├─ groupware/index.html       문화사업국 그룹웨어 (Apps Script 웹앱을 배너 없이 띄우는 껍데기)
-├─ nongmin-subscription/index.html  농민신문 신규 구독 신청 (권유자 1명 + 구독자 여러 명)
+├─ nongmin-subscription/index.html  농민신문 1년 무료 구독 신청·선착순 (권유자 1명 + 구독자 여러 명)
 ├─ (다음 설문)/index.html
 ├─ apps-script/Code.gs        구글시트 접수 창구 (GitHub에는 참고용)
 └─ apps-script/nongmin-subscription.gs  농민신문 구독 신청 전용 (별도 시트에 붙여 사용)
@@ -40,7 +40,7 @@ kh-forms/
 - Apps Script 코드를 고친 뒤에는 꼭 "새 버전"으로 재배포해야 반영됩니다. "새 배포"를 누르면 주소가 바뀝니다.
 - 시트의 초록색 열(진행상태·확정일자·배정강사·신복위전달·담당메모)은 담당자가 직접 관리하는 칸입니다.
 
-## 농민신문 신규 구독 신청
+## 농민신문 1년 무료 구독 신청 (선착순)
 
 공통 `Code.gs`와 따로, 전용 구글시트에 `apps-script/nongmin-subscription.gs`를 붙여 씁니다.
 
