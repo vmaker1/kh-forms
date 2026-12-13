@@ -8,7 +8,7 @@
  */
 
 const CONFIG = {
-  DEADLINE: '2026-12-28T18:00:00+09:00', // 마감: 12월 28일(월) 오후 6시
+  DEADLINE: '2026-12-27T18:00:00+09:00', // 마감: 12월 27일(일) 오후 6시
   SHEET: '신청목록',
   MAX_SUBSCRIBERS: 30,                    // 한 번에 받을 수 있는 최대 인원
   PREFIX: 'NM-'                           // 접수번호 앞자리
@@ -31,7 +31,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
 
-    if (!isOpen_()) return fail_('신청이 마감되었습니다. (12월 28일 오후 6시 마감)');
+    if (!isOpen_()) return fail_('신청이 마감되었습니다. (12월 27일 오후 6시 마감)');
 
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const rec = data.recommender || {};
