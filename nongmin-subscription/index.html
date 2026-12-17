@@ -89,14 +89,13 @@
   <!-- 신청 화면 -->
   <div id="formView">
     <section class="card notice">
-      <p>농민신문 <b>1년 무료 구독자</b>를 <b>선착순</b>으로 모집합니다.</p>
-      <p>이번 신청은 기존 구독자와 퇴사자 정보를 정리하고 새로 업데이트하기 위한 것입니다.</p>
-      <p class="strong">이미 유료로 구독 중인 분은 신청하지 않으셔도 됩니다.<br>새로 구독하실 분만 신청해 주세요.</p>
+      <p class="strong">이번 신청은 기존 구독자의 정보를 업데이트하기 위한 것입니다.</p>
       <ul>
-        <li><b>구독 기간은 1년(무료)</b>이며, 구독은 <b>2027년 1월 중</b> 시작됩니다.</li>
+        <li><b>무료 구독 기간은 1년</b>이며, 구독은 <b>2027년 1월 중</b> 시작됩니다.</li>
+        <li>1년이 지나면 구독이 종료될 수 있습니다.</li>
+        <li>본인 부담으로 <b>유료 구독 중인 분</b>은 신청 대상에서 제외될 수 있습니다.</li>
         <li><b>선착순 모집</b>으로, 정원이 차면 기한 전이라도 접수가 마감됩니다.</li>
-        <li>권유자 정보를 한 번 입력하고, 구독자는 여러 명을 한 번에 신청할 수 있습니다.</li>
-        <li>주소는 <b>[주소 검색]</b>으로 입력해 주세요. 우편번호와 도로명주소가 함께 들어갑니다.</li>
+        <li>주소는 <b>[주소 검색]</b>으로 입력해 주세요. 우편번호와 도로명 주소가 함께 들어가야 합니다.</li>
       </ul>
     </section>
 
@@ -120,12 +119,12 @@
       <section class="card">
         <h2>확인 및 동의</h2>
         <label class="check"><input type="checkbox" id="isNew">
-          <span>위 구독자는 현재 농민신문을 유료로 구독하고 있지 않은 <b>신규 구독자</b>입니다. <span class="req">*</span></span></label>
+          <span>본인 부담으로 <b>유료 구독 중인 분</b>은 신청 대상에서 제외될 수 있음을 확인했습니다. <span class="req">*</span></span></label>
         <label class="check"><input type="checkbox" id="agree">
           <span>개인정보 수집·이용에 동의합니다. <span class="req">*</span></span></label>
         <div class="privacy">
           <table>
-            <tr><td>수집 항목</td><td>구독자 성명·전화번호·주소(우편번호 포함), 권유자 성명·부서·연락처</td></tr>
+            <tr><td>수집 항목</td><td>구독자 성명·휴대폰 번호·주소(우편번호 포함), 권유자 성명·부서·연락처</td></tr>
             <tr><td>이용 목적</td><td>농민신문 무료 구독 신청 접수 및 신문 배송</td></tr>
             <tr><td>보유 기간</td><td>구독 기간(1년) 종료 시까지 (이후 지체 없이 파기)</td></tr>
           </table>
@@ -162,7 +161,7 @@
     </div>
     <label>성명 <span class="req">*</span></label>
     <input type="text" class="s-name" placeholder="구독자 성명">
-    <label>전화번호 <span class="req">*</span></label>
+    <label>휴대폰 번호 <span class="req">*</span></label>
     <input type="tel" class="s-phone phone" inputmode="numeric" placeholder="숫자만 입력해도 됩니다">
     <label>주소 <span class="req">*</span></label>
     <div class="row">
@@ -318,16 +317,16 @@
       };
       const digits = s.phone.replace(/\D/g, '');
       if (!s.name) return { err: `구독자 ${n}의 성명을 입력해 주세요.`, el: $('.s-name', c) };
-      if (digits.length < 9) return { err: `구독자 ${n}의 전화번호를 확인해 주세요.`, el: $('.s-phone', c) };
+      if (digits.length < 9) return { err: `구독자 ${n}의 휴대폰 번호를 확인해 주세요.`, el: $('.s-phone', c) };
       if (!s.zip || !s.road) return { err: `구독자 ${n}의 주소를 [주소 검색]으로 입력해 주세요.`, el: $('.s-search', c) };
       if (!s.detail && !confirm(`구독자 ${n}(${s.name})의 상세주소가 비어 있습니다.\n이대로 신청할까요?`)) {
         return { err: `구독자 ${n}의 상세주소를 입력해 주세요.`, el: $('.s-detail', c) };
       }
-      if (seen[digits]) return { err: `구독자 ${n}의 전화번호가 구독자 ${seen[digits]}와 같습니다.`, el: $('.s-phone', c) };
+      if (seen[digits]) return { err: `구독자 ${n}의 휴대폰 번호가 구독자 ${seen[digits]}와 같습니다.`, el: $('.s-phone', c) };
       seen[digits] = n;
       subs.push(s);
     }
-    if (!$('#isNew').checked) return { err: '신규 구독자 확인란에 체크해 주세요.', el: $('#isNew') };
+    if (!$('#isNew').checked) return { err: '유료 구독 안내 확인란에 체크해 주세요.', el: $('#isNew') };
     if (!$('#agree').checked) return { err: '개인정보 수집·이용에 동의해 주세요.', el: $('#agree') };
 
     return { data: { recommender: rec, subscribers: subs, isNew: true, agree: true } };
