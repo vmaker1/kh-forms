@@ -200,8 +200,11 @@
   if (new Date() >= DEADLINE) showClosed();
 
   /* ====== 선착순 남은 자리 확인 ====== */
-  function showFull() {
-    $('#closedText').innerHTML = '선착순 모집 인원이 모두 찼습니다.<br>관심 가져 주셔서 감사합니다.';
+  function showFull(stage) {
+    $('#closedView h2').textContent = stage === 1 ? '1차 접수가 마감되었습니다' : '신청이 마감되었습니다';
+    $('#closedText').innerHTML = stage === 1
+      ? '많은 신청 감사합니다.<br>추가 접수를 하게 되면 다시 안내해 드리겠습니다.'
+      : '선착순 모집 인원이 모두 찼습니다.<br>관심 가져 주셔서 감사합니다.';
     showClosed();
   }
   async function checkSeats() {
@@ -210,8 +213,8 @@
       const st = await res.json();
       if (st.open === false) { showClosed(); return; }
       if (typeof st.remaining === 'number') {
-        if (st.remaining <= 0) { showFull(); return; }
-        $('#seats').textContent = '남은 자리 ' + st.remaining + '명';
+        if (st.remaining <= 0) { showFull(st.stage); return; }
+        $('#seats').textContent = (st.stage === 1 ? '1차 마감까지 ' : '남은 자리 ') + st.remaining + '명';
         $('#seats').classList.remove('hidden');
       }
     } catch (e) { /* 확인 실패 시에는 그냥 신청 화면 유지 */ }
@@ -349,7 +352,7 @@
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(r.data) });
       const out = await res.json();
       if (!out.ok) {
-        if (out.full) { showFull(); return; }
+        if (out.full) { showFull(out.stage); return; }
         showErr(out.message || '접수하지 못했습니다.'); checkSeats(); return;
       }
 
